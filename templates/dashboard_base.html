@@ -65,7 +65,7 @@ label{display:block;font-weight:700;font-size:13px;margin-bottom:5px}.err{color:
 </head>
 <body>
 <aside class="side">
-  <a class="logo" href="/"><img src="/aset/logo.webp" alt="Amora Grads"></a>
+  <a class="logo" href="/"><img src="/aset/logo.png" alt="Amora Grads"></a>
   <nav>
     {% if request.user.last_name == 'Super Admin' %}
     <a href="{% url 'app:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'index' %}on{% endif %}">Dashboard</a>
