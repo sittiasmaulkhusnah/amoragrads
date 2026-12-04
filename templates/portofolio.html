@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portofolio &mdash; Amoragrads</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* TOKENS (disamakan dengan index.html) */
+:root{
+  --cream: #FAF6F1;
+  --cream-2: #F3ECE4;
+  --cream-card: #FFFDFB;
+  --ink: #211B18;
+  --ink-soft: #6E6560;
+  --red: #B3282D;
+  --red-dark: #8A1F23;
+  --rose: #F0DEDB;
+  --line: #E6DCD3;
+  --white: #FFFDFB;
+
+  --font-display: 'Fraunces', serif;
+  --font-body: 'Manrope', sans-serif;
+
+  --radius-s: 4px;
+  --radius-m: 10px;
+  --radius-card: 16px;
+  --radius-btn: 9px;
+  --container: 480px;
+  --container-lg: 1180px;
+}
+
+*{ box-sizing: border-box; }
+html{ -webkit-text-size-adjust: 100%; }
+
+body{
+  margin:0;
+  background: var(--cream-2);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+a{ color: inherit; text-decoration: none; }
+ul, ol{ list-style: none; margin:0; padding:0; }
+h1,h2,h3{ margin:0; font-family: var(--font-display); font-weight: 500; }
+p{ margin:0; }
+img{ display:block; max-width:100%; }
+button{ font-family: inherit; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
+}
+
+:focus-visible{
+  outline: 2px solid var(--red);
+  outline-offset: 2px;
+}
+
+/* FRAME (sama seperti index.html) */
+.frame{
+  max-width: var(--container);
+  margin: 0 auto;
+  background: var(--cream);
+  min-height: 100vh;
+  box-shadow: 0 0 60px rgba(33,27,24,0.08);
+  overflow: hidden;
+}
+
+/* NAV */
+.nav{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding: 18px 20px;
+  position: relative;
+  z-index: 20;
+}
+
+.nav__logo{ display:flex; align-items:center; }
+.nav__logo-img{ height: 28px; width: auto; display: block; }
+
+.menu-toggle-input{ display:none; }
+
+.nav__burger{
+  display:flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+.nav__burger span{
+  width: 20px; height: 2px;
+  background: var(--ink);
+  border-radius: 2px;
+  transition: transform .2s ease, opacity .2s ease;
+}
+
+.nav__menu{
+  position: absolute;
+  top: 100%;
+  left: 0; right: 0;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  display:flex;
+  flex-direction: column;
+  padding: 8px 20px 18px;
+  gap: 2px;
+  transform: translateY(-8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .22s ease, opacity .22s ease;
+}
+.nav__menu a{ padding: 12px 4px; border-bottom: 1px solid var(--line); font-size: 15px; }
+.nav__menu a:last-of-type{ border-bottom: none; }
+.nav__menu a.active{ color: var(--red-dark); }
+
+.menu-toggle-input:checked ~ .nav__menu{ transform: translateY(0); opacity: 1; pointer-events: auto; }
+.menu-toggle-input:checked ~ .nav__burger span:nth-child(1){ transform: translateY(7px) rotate(45deg); }
+.menu-toggle-input:checked ~ .nav__burger span:nth-child(2){ opacity: 0; }
+.menu-toggle-input:checked ~ .nav__burger span:nth-child(3){ transform: translateY(-7px) rotate(-45deg); }
+
+.nav__menu-cta{ margin-top: 10px; display:flex; align-items:center; justify-content:center; gap:8px; }
+.nav__menu-cta svg{ width:14px; height:14px; flex-shrink:0; }
+.nav__menu a.nav__menu-cta{ padding: 10px 18px; border-bottom: none; color: var(--white); font-size: 13px; }
+.nav__menu a.nav__menu-cta:hover{ color: var(--white); }
+
+/* BUTTONS ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â tema/model dari katalog paket (pill, bold, radius 8ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“9px) */
+.btn{
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: var(--radius-btn);
+  font-size: 13px;
+  border: 1.4px solid transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform .15s ease, background .15s ease, color .15s ease;
+}
+.btn--primary{ background: var(--red); color: var(--white); border-color: var(--red); }
+.btn--primary:hover{ background: var(--red-dark); border-color: var(--red-dark); }
+.btn--ghost{ border-color: var(--red); color: var(--red-dark); background: transparent; }
+.btn--ghost:hover{ background: var(--red); color: var(--white); }
+.btn--light{ background: var(--white); color: var(--red-dark); border-color: var(--white); }
+.btn--light:hover{ background: var(--rose); }
+
+/* HALAMAN KATALOG */
+.section{ padding: 40px 0 8px; }
+.section__head{ padding: 0 20px; margin-bottom: 20px; }
+.eyebrow{ font-size: 12px; letter-spacing: 2px; color: var(--red-dark); margin-bottom: 8px; }
+.section__head h2{ font-size: 26px; line-height: 1.2; margin-bottom: 6px; }
+.section__head p{ color: var(--ink-soft); font-size: 14.5px; max-width: 34ch; }
+
+/* Grid katalog: 7 kotak */
+.grid{
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+  padding: 0 20px;
+}
+
+/* CARD */
+.card{
+  background: var(--cream-card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  display:flex;
+  flex-direction: column;
+  transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.card:hover{
+  transform: translateY(-4px);
+  box-shadow: 0 14px 30px rgba(33,27,24,0.10);
+  border-color: var(--red);
+}
+
+.card-photo{ position: relative; aspect-ratio: 4 / 3; overflow: hidden; filter: url(#grain); }
+.card-photo img{ width:100%; height:100%; object-fit: cover; transition: transform .4s ease; }
+.card:hover .card-photo img{ transform: scale(1.04); }
+
+.badge{
+  position: absolute;
+  top: 12px; left: 12px;
+  background: var(--red);
+  color: var(--white);
+  font-size: 10px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  z-index: 2;
+}
+
+.card-body{ padding: 16px; display:flex; flex-direction: column; gap: 8px; }
+.card-body h3{ font-size: 17px; font-weight: 600; }
+
+.price-row{ display:flex; flex-wrap:wrap; align-items: baseline; gap: 6px; margin-top: 2px; }
+.price{ font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--red-dark); }
+.price-unit{ font-size: 12px; color: var(--ink-soft); }
+
+.card-actions{ display:flex; gap: 8px; margin-top: 8px; }
+.card-actions .btn{ flex: 1; padding: 10px 0; font-size: 12.5px; }
+
+/* CTA */
+.cta{ margin: 40px 20px 0; background: var(--red); color: var(--white); border-radius: var(--radius-m); padding: 32px 22px; text-align: left; }
+.cta .eyebrow{ color: #F0C9C5; }
+.cta h2{ font-size: 22px; margin-bottom: 8px; color: var(--white); }
+.cta p{ font-size: 14px; opacity: 0.9; margin-bottom: 20px; max-width: 32ch; }
+
+/* FOOTER */
+.footer{ padding: 40px 20px 28px; margin-top: 44px; }
+.footer__brand{ display:flex; align-items:center; margin-bottom: 10px; }
+.footer__brand .nav__logo-img{ height: 34px; }
+.footer__desc{ font-size: 13.5px; color: var(--ink-soft); margin-bottom: 18px; max-width: 30ch; }
+.footer__col-title{ font-size: 12.5px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); margin-bottom: 10px; }
+.footer__contact{ display:flex; flex-direction: column; gap: 8px; font-size: 14px; margin-bottom: 24px; }
+.footer__contact a:hover{ color: var(--red-dark); }
+.footer__social{ display:flex; gap: 10px; margin-bottom: 24px; }
+.footer__social a{
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid var(--line);
+  display:flex; align-items:center; justify-content:center;
+  color: var(--ink);
+  transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+.footer__social a:hover{ border-color: var(--red); color: var(--red-dark); background: var(--rose); }
+.footer__social svg{ width: 17px; height: 17px; }
+.footer__copy{ font-size: 12px; color: var(--ink-soft); padding-top: 24px; border-top: 1px solid var(--line); }
+
+/* Tombol WA melayang (mobile) */
+.sticky-wa{
+  position: fixed;
+  bottom: 18px; right: 18px;
+  z-index: 80;
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: #25D366;
+  display:flex; align-items:center; justify-content:center;
+  box-shadow: 0 8px 20px rgba(33,27,24,.25);
+}
+.sticky-wa svg{ width: 24px; height: 24px; fill: #fff; }
+
+/* DESKTOP (min-width: 900px) */
+@media (min-width: 900px){
+
+  body{ background: var(--cream-2); }
+
+  .frame{ max-width: none; box-shadow: none; background: var(--cream); }
+
+  .nav, .section__head, .footer{
+    max-width: var(--container-lg);
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .nav{ padding: 26px 40px; }
+  .nav__logo-img{ height: 32px; }
+  .nav__burger, .menu-toggle-input{ display:none; }
+  .nav__menu{
+    position: static;
+    flex-direction: row;
+    align-items: center;
+    gap: 32px;
+    background: transparent;
+    border-bottom: none;
+    padding: 0;
+    transform: none;
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .nav__menu a{ padding: 0; border-bottom: none; font-size: 14.5px; font-weight: 600; color: var(--ink-soft); }
+  .nav__menu a:hover{ color: var(--ink); }
+  .nav__menu a.active{ color: var(--red-dark); }
+  .nav__menu-cta{ margin-top: 0; }
+  .nav__menu a.nav__menu-cta{ padding: 10px 18px; color: var(--white); }
+  .nav__menu a.nav__menu-cta:hover{ color: var(--white); }
+
+  .section{ padding: 80px 0 8px; }
+  .section__head{ padding: 0 40px; margin-bottom: 32px; display:flex; align-items:flex-end; justify-content:space-between; gap: 40px; }
+  .section__head h2{ font-size: 32px; max-width: 20ch; }
+  .section__head p{ font-size: 15px; max-width: 38ch; margin-left: auto; }
+
+  /* Grid 7 kotak: baris 4 + baris 3 */
+  .grid{
+    grid-template-columns: repeat(12, 1fr);
+    gap: 20px;
+    max-width: var(--container-lg);
+    margin: 0 auto;
+    padding: 4px 40px 12px;
+  }
+  .card:nth-child(1){ grid-column: 1 / span 3; }
+  .card:nth-child(2){ grid-column: 4 / span 3; }
+  .card:nth-child(3){ grid-column: 7 / span 3; }
+  .card:nth-child(4){ grid-column: 10 / span 3; }
+  .card:nth-child(5){ grid-column: 2 / span 3; }
+  .card:nth-child(6){ grid-column: 5 / span 3; }
+  .card:nth-child(7){ grid-column: 8 / span 3; }
+
+  .cta{
+    max-width: var(--container-lg);
+    margin: 80px auto 0;
+    padding: 56px 60px;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 40px;
+  }
+  .cta h2{ font-size: 30px; }
+  .cta p{ font-size: 15px; margin-bottom: 0; }
+  .cta .btn{ flex-shrink: 0; padding: 13px 26px; font-size: 14px; }
+
+  .footer{
+    padding: 64px 40px 32px;
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 40px;
+    align-items: start;
+  }
+  .footer__brand{ margin-bottom: 14px; }
+  .footer__desc{ max-width: none; margin-bottom: 0; }
+  .footer__contact{ margin-bottom: 0; }
+  .footer__col--social{ align-self: end; }
+  .footer__col--social .footer__col-title{ text-align: right; }
+  .footer__col--social .footer__social{ justify-content: flex-end; margin-bottom: 0; }
+  .footer__copy{ grid-column: 1 / -1; }
+
+  .sticky-wa{ display: none; }
+}
+
+@media (min-width: 900px){
+  .frame{ zoom: 0.9; }
+}
+
+</style>
+<style>
+  .porto-wrap { max-width: 1200px; margin: 0 auto; padding: 48px 24px 72px; }
+  .porto-head { display: block; text-align: left; margin-bottom: 32px; }
+  .porto-eyebrow { font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted, #6e5a5a); margin: 0 0 8px; }
+  .porto-title { font-size: 32px; margin: 0 0 10px; line-height: 1.2; color: var(--text, #2a1818); }
+  .porto-sub { color: var(--muted, #6e5a5a); max-width: 520px; margin: 0; font-size: 15px; line-height: 1.6; }
+  .porto-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+  .porto-card { border-radius: 10px; overflow: hidden; background: #fff; box-shadow: 0 3px 12px rgba(0,0,0,0.06); aspect-ratio: 3/4; }
+  .porto-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s ease; }
+  .porto-card:hover img { transform: scale(1.05); }
+  @media (max-width: 1024px) { .porto-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .porto-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .porto-title { font-size: 28px; } }
+</style>
+</head>
+<body>
+
+<!-- Grain texture, sama seperti index.html -->
+<svg width="0" height="0" style="position:absolute">
+  <filter id="grain">
+    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"/>
+    <feColorMatrix in="noise" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.05 0"/>
+    <feComposite operator="over" in2="SourceGraphic"/>
+  </filter>
+</svg>
+
+<div class="frame">
+
+  <!-- NAV -->
+  <header class="nav">
+    <a href="/index.html" class="nav__logo">
+      <img loading="lazy" decoding="async" src="/aset/logo.webp" alt="Amora Grads" class="nav__logo-img">
+    </a>
+    <input type="checkbox" id="menu-toggle" class="menu-toggle-input">
+    <label for="menu-toggle" class="nav__burger" aria-label="Buka menu">
+      <span></span><span></span><span></span>
+    </label>
+    <nav class="nav__menu">
+      <a href="/index.html">Home</a>
+      <a href="/katalog.html" >Katalog</a>
+      <a href="/artikel/">Artikel</a>
+      <a href="/portofolio/" class="active">Portofolio</a>
+      <a href="/login.html" class="btn btn--primary nav__menu-cta js-account-link">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
+        <span class="js-account-label">Login</span>
+      </a>
+    </nav>
+  </header>
+<main class="porto-wrap">
+  <div class="porto-head">
+    <p class="porto-eyebrow">AMORA GRADS</p>
+    <h1 class="porto-title">Portofolio Hasil Foto</h1>
+    <p class="porto-sub">Kumpulan momen kelulusan yang telah kami abadikan dengan gaya natural, hangat, dan personal.</p>
+  </div>
+  <div class="porto-grid" id="portoGrid">
+      <div class="porto-card"><img src="/aset/porto 1.jpeg" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 10.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 11.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 12.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 13.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 14.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 15.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 16.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 17.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 18.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 19.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 2.jpeg" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 20.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 21.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 22.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 23.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 24.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 25.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 26.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 27.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 28.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 29.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 3.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 30.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 4.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 5.jpeg" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 6.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 7.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 8.webp" alt="Portofolio Amora" loading="lazy"></div>
+      <div class="porto-card"><img src="/aset/porto 9.webp" alt="Portofolio Amora" loading="lazy"></div>
+  </div>
+</main>
+
+<script>
+  (function () {
+    const grid = document.getElementById('portoGrid');
+    if (!grid) return;
+    const cards = Array.from(grid.children);
+    for (let i = cards.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [cards[i], cards[j]] = [cards[j], cards[i]];
+    }
+    cards.forEach(c => grid.appendChild(c));
+  })();
+</script>
+
+<style>
+  .amora-fab {
+    box-sizing: border-box;
+    line-height: 1;
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9990;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 16px;
+    border-radius: 999px;
+    background: #6a0d10;
+    color: #f1e4d1;
+    border: 2px solid #f1e4d1;
+    box-shadow: 0 8px 24px rgba(106, 13, 16, 0.35);
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .amora-fab svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  .amora-fab-text {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    transition: max-width 0.3s ease, opacity 0.25s ease;
+  }
+  .amora-fab:hover {
+    transform: scale(1.06);
+    padding: 16px 22px 16px 18px;
+    gap: 10px;
+    border-color: #c9a959;
+    box-shadow: 0 12px 28px rgba(106, 13, 16, 0.45);
+    color: #f1e4d1;
+  }
+  .amora-fab:hover svg {
+    transform: rotate(-8deg);
+  }
+  .amora-fab:hover .amora-fab-text {
+    max-width: 160px;
+    opacity: 1;
+  }
+</style>
+<a href="/photobooth/" class="amora-fab" aria-label="Coba Amora Photobooth">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+    <circle cx="18" cy="10" r="1" fill="#c9a959" stroke="none"/>
+  </svg>
+  <span class="amora-fab-text">Coba Photobooth</span>
+</a>
+<style>
+  a.amora-fab {
+    right: 26px;
+    bottom: 26px;
+    padding: 16px;
+    border: 2px solid #f1e4d1;
+    box-sizing: content-box;
+  }
+  a.amora-fab:hover {
+    padding: 16px 22px 16px 18px;
+  }
+  a.amora-fab svg {
+    width: 26px;
+    height: 26px;
+  }
+</style>
+<script src="/static/auth.js"></script>
+</body></html>

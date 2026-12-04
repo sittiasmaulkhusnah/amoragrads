@@ -1,3 +1,4 @@
+from django.views.generic import TemplateView
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -81,6 +82,9 @@ urlpatterns += [
     path('halaman/<slug:slug>/', views_konten.halaman_detail, name='halaman_detail'),
     path('produk/<slug:kategori_slug>/<slug:slug>/', views.paket_detail, name='paket_detail'),
     path('katalog.html', views.katalog, name='katalog'),
+    path('photobooth/', TemplateView.as_view(template_name='photobooth.html'), name='photobooth'),
+    path('portofolio/', TemplateView.as_view(template_name='portofolio.html'), name='portofolio'),
+    path('photobooth.html', TemplateView.as_view(template_name='photobooth.html')),
     path('detail.html', views.detail, name='detail'),
     path('booking.html', views.booking_page, name='booking'),
     path('login.html', RedirectView.as_view(pattern_name='login')),

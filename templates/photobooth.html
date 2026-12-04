@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Amora Photobooth</title>
+<style>
+  :root{
+    --blood:#6a0d10;
+    --blood-deep:#4e090c;
+    --sand:#e6d4bb;
+    --cream:#f1e4d1;
+    --gold:#c9a959;
+
+    --bg:#ffffff;
+    --panel:var(--cream);
+    --accent:var(--blood);
+    --line:#d3bea1;
+    --text:var(--blood);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    height:100%;
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:'Courier New',Courier,monospace;
+    padding-top:env(safe-area-inset-top,0px);
+    padding-bottom:env(safe-area-inset-bottom,0px);
+  }
+  body{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:14px 16px;
+  }
+  .brand{
+    text-align:center;
+    margin-bottom:12px;
+  }
+  .brand img{
+    display:block;
+    height:46px;
+    max-width:200px;
+    width:auto;
+    margin:0 auto;
+    object-fit:contain;
+  }
+  .brand .markFallback{
+    display:none;
+    font-family:Georgia,'Times New Roman',serif;
+    font-style:italic;
+    font-size:26px;
+    color:var(--blood);
+  }
+  .brand .sub{
+    font-size:10px;
+    letter-spacing:3px;
+    color:var(--blood);
+    margin-top:4px;
+  }
+
+  /* Layout Utama: Kamera di Kiri, Pilihan di Kanan */
+  .boothLayout{
+    display:flex;
+    gap:20px;
+    align-items:stretch;
+    justify-content:center;
+    width:100%;
+    max-width:840px;
+  }
+  .boothLayout.hidden{display:none;}
+
+  .stage{
+    flex:1;
+    max-width:460px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:12px;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+  }
+  .viewfinder{
+    position:relative;
+    width:100%;
+    aspect-ratio:4/3;
+    max-height:52vh;
+    background:#000;
+    overflow:hidden;
+    border-radius:2px;
+    margin:0 auto;
+  }
+  video{
+    width:100%;
+    height:100%;
+    object-fit:cover;
+    display:block;
+    transform:scaleX(-1);
+    filter:brightness(1.1) contrast(1.03);
+  }
+  .countdown{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:84px;
+    font-weight:bold;
+    color:var(--cream);
+    text-shadow:0 0 24px rgba(78,9,12,0.8);
+    pointer-events:none;
+    opacity:0;
+    transition:opacity 0.15s;
+  }
+  .countdown.show{opacity:1;}
+  .flashOverlay{
+    position:absolute;
+    inset:0;
+    background:#fff;
+    opacity:0;
+    pointer-events:none;
+  }
+  .flashOverlay.pop{animation:flashpop 260ms ease-out;}
+  @keyframes flashpop{
+    0%{opacity:0.95;}
+    100%{opacity:0;}
+  }
+  .shotDots{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:10px 0 4px;
+  }
+  .dot{
+    width:8px;height:8px;border-radius:50%;
+    background:var(--cream);
+    border:1px solid var(--blood);
+  }
+  .dot.filled{background:var(--blood);border-color:var(--blood);}
+  .status{
+    text-align:center;
+    font-size:12px;
+    letter-spacing:1px;
+    min-height:18px;
+    margin-bottom:8px;
+    color:var(--blood);
+  }
+  .controls{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  button{
+    font-family:inherit;
+    font-size:12px;
+    letter-spacing:1px;
+    padding:10px 18px;
+    border-radius:2px;
+    border:1px solid var(--blood);
+    background:transparent;
+    color:var(--blood);
+    cursor:pointer;
+    transition:all 0.15s ease;
+  }
+  button:active{transform:scale(0.97);}
+  button.primary{
+    background:var(--blood);
+    color:var(--cream);
+    font-weight:bold;
+  }
+  button:disabled{opacity:0.4;cursor:default;}
+  .permHint{
+    text-align:center;
+    font-size:11px;
+    color:var(--blood);
+    margin:8px 0 0;
+    line-height:1.4;
+  }
+  .permHint:empty{display:none;}
+
+  /* Panel Opsi Kanan */
+  .optionsPanel{
+    width:290px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    gap:16px;
+  }
+  .optGroup h3{
+    margin:0 0 10px;
+    font-size:11px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    color:var(--blood);
+    border-bottom:1px solid var(--line);
+    padding-bottom:6px;
+  }
+  .optList{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .optBtn{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    width:100%;
+    text-align:left;
+    padding:9px 12px;
+    font-size:12px;
+    background:#fff;
+    border:1px solid var(--line);
+    color:var(--blood);
+  }
+  .optBtn.active{
+    background:var(--blood);
+    color:var(--cream);
+    border-color:var(--blood);
+    font-weight:bold;
+  }
+  .optText{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .optText small{
+    font-size:10px;
+    opacity:0.8;
+    font-weight:normal;
+  }
+
+  /* Mini Preview Layout Kosong */
+  .miniPreview{
+    width:38px;
+    height:38px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-shrink:0;
+  }
+  .miniFrame{
+    background:var(--cream);
+    border:1px solid currentColor;
+    padding:3px;
+    display:grid;
+    gap:2px;
+  }
+  .optBtn.active .miniFrame{
+    background:rgba(241,228,209,0.2);
+    border-color:var(--cream);
+  }
+  .miniFrame.v{
+    width:18px;
+    height:36px;
+    grid-template-rows:repeat(3, 1fr);
+  }
+  .miniFrame.h{
+    width:38px;
+    height:18px;
+    grid-template-columns:repeat(3, 1fr);
+  }
+  .miniFrame.g{
+    width:32px;
+    height:28px;
+    grid-template-columns:repeat(2, 1fr);
+    grid-template-rows:repeat(2, 1fr);
+  }
+  .miniBox{
+    border:1px solid currentColor;
+    background:rgba(106,13,16,0.08);
+  }
+  .optBtn.active .miniBox{
+    border-color:var(--cream);
+    background:rgba(241,228,209,0.35);
+  }
+
+  .colorSwatches{
+    display:flex;
+    gap:8px;
+  }
+  .swatchBtn{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:5px;
+    padding:8px 4px;
+    font-size:11px;
+    background:#fff;
+    border:1px solid var(--line);
+    color:var(--blood);
+  }
+  .swatchBtn.active{
+    border:2px solid var(--blood);
+    font-weight:bold;
+    background:var(--sand);
+  }
+  .swatchCircle{
+    width:22px;
+    height:22px;
+    border-radius:50%;
+    border:1px solid rgba(0,0,0,0.2);
+  }
+
+  /* --- Hasil strip --- */
+  .stripWrap{
+    display:none;
+    width:100%;
+    max-width:760px;
+    flex-direction:column;
+    align-items:center;
+  }
+  .stripWrap.active{display:flex;}
+  #stripCanvas{display:none;}
+  #stripImg{
+    display:block;
+    max-height:62vh;
+    width:auto;
+    max-width:100%;
+    object-fit:contain;
+    box-shadow:0 12px 30px rgba(0,0,0,0.25);
+    border-radius:2px;
+  }
+  .saveHint{
+    max-width:380px;
+    text-align:center;
+    font-size:11px;
+    line-height:1.5;
+    color:var(--blood);
+    margin:10px 0 0;
+  }
+  .stripActions{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+  }
+  canvas.workCanvas{display:none;}
+
+  /* Responsif HP */
+  @media (max-width: 720px){
+    body{justify-content:flex-start; padding:16px 12px 28px;}
+    .boothLayout{flex-direction:column; align-items:center;}
+    .stage{width:100%;}
+    .optionsPanel{width:100%; max-width:460px;}
+  }
+</style>
+</head>
+<body>
+
+  <div class="brand">
+    <img id="logoImg" alt="Amora" style="display:none;">
+    <div class="markFallback" id="logoFallback">Amora</div>
+    <div class="sub">PHOTOBOOTH</div>
+  </div>
+
+  <div class="boothLayout" id="boothLayout">
+    <!-- KIRI: KAMERA -->
+    <div class="stage" id="stage">
+      <div class="viewfinder" id="viewfinder">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="countdown" id="countdown">3</div>
+        <div class="flashOverlay" id="flashOverlay"></div>
+      </div>
+      <div>
+        <div class="shotDots" id="shotDots"></div>
+        <div class="status" id="status">Siapkan pose terbaikmu</div>
+        <div class="controls">
+          <button class="primary" id="startBtn">Mulai Sesi</button>
+        </div>
+        <p class="permHint" id="permHint"></p>
+      </div>
+    </div>
+
+    <!-- KANAN: PILIHAN LAYOUT & WARNA -->
+    <div class="optionsPanel">
+      <div class="optGroup">
+        <h3>Pilih Layout</h3>
+        <div class="optList" id="layoutOptions">
+          <button type="button" class="optBtn active" data-layout="vertical">
+            <div class="miniPreview">
+              <div class="miniFrame v">
+                <div class="miniBox"></div><div class="miniBox"></div><div class="miniBox"></div>
+              </div>
+            </div>
+            <div class="optText">
+              <span>Vertikal</span>
+              <small>3 Foto memanjang</small>
+            </div>
+          </button>
+          <button type="button" class="optBtn" data-layout="horizontal">
+            <div class="miniPreview">
+              <div class="miniFrame h">
+                <div class="miniBox"></div><div class="miniBox"></div><div class="miniBox"></div>
+              </div>
+            </div>
+            <div class="optText">
+              <span>Horizontal</span>
+              <small>3 Foto mendatar</small>
+            </div>
+          </button>
+          <button type="button" class="optBtn" data-layout="grid">
+            <div class="miniPreview">
+              <div class="miniFrame g">
+                <div class="miniBox"></div><div class="miniBox"></div><div class="miniBox"></div><div class="miniBox"></div>
+              </div>
+            </div>
+            <div class="optText">
+              <span>Grid 2×2</span>
+              <small>4 Foto segiempat</small>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="optGroup">
+        <h3>Warna Frame</h3>
+        <div class="colorSwatches" id="themeOptions">
+          <button type="button" class="swatchBtn active" data-theme="cream">
+            <span class="swatchCircle" style="background:#f1e4d1;"></span>
+            <span>Cream</span>
+          </button>
+          <button type="button" class="swatchBtn" data-theme="maroon">
+            <span class="swatchCircle" style="background:#6a0d10;"></span>
+            <span>Maroon</span>
+          </button>
+          <button type="button" class="swatchBtn" data-theme="blackgold">
+            <span class="swatchCircle" style="background:#141414; border:1.5px solid #c9a959;"></span>
+            <span>Hitam</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HASIL FOTO -->
+  <div class="stripWrap" id="stripWrap">
+    <canvas id="stripCanvas"></canvas>
+    <img id="stripImg" alt="Strip foto Amora">
+    <div class="status" id="stripStatus" style="margin-top:12px;">Strip kamu siap</div>
+    <div class="stripActions">
+      <button id="retakeBtn">Ulangi</button>
+      <button class="primary" id="downloadBtn">Simpan Foto</button>
+    </div>
+    <p class="saveHint" id="saveHint">Kalau foto tidak otomatis tersimpan, tahan lama (HP) atau klik kanan (laptop) pada gambar, lalu pilih simpan gambar.</p>
+  </div>
+
+  <canvas class="workCanvas" id="workCanvas"></canvas>
+
+  <script>
+    const LOGO_SRC = '/aset/logo.webp';
+    const COUNTDOWN_FROM = 3;
+
+    let selectedLayout = 'vertical'; // 'vertical' | 'horizontal' | 'grid'
+    let selectedTheme = 'cream';     // 'cream' | 'maroon' | 'blackgold'
+    let SHOTS = 3;
+
+    const THEMES = {
+      cream:     { bg: '#f1e4d1', border: '#6a0d10', borderWidth: 3, text: '#6a0d10', accent: '#6a0d10' },
+      maroon:    { bg: '#6a0d10', border: '#f1e4d1', borderWidth: 2, text: '#f1e4d1', accent: '#c9a959' },
+      blackgold: { bg: '#141414', border: '#c9a959', borderWidth: 1.5, text: '#ffffff', accent: '#c9a959' }
+    };
+
+    const video = document.getElementById('video');
+    const countdownEl = document.getElementById('countdown');
+    const flashOverlay = document.getElementById('flashOverlay');
+    const startBtn = document.getElementById('startBtn');
+    const statusEl = document.getElementById('status');
+    const shotDots = document.getElementById('shotDots');
+    const permHint = document.getElementById('permHint');
+    const boothLayout = document.getElementById('boothLayout');
+    const stripWrap = document.getElementById('stripWrap');
+    const stripCanvas = document.getElementById('stripCanvas');
+    const stripImg = document.getElementById('stripImg');
+    const retakeBtn = document.getElementById('retakeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const workCanvas = document.getElementById('workCanvas');
+    const logoImg = document.getElementById('logoImg');
+    const logoFallback = document.getElementById('logoFallback');
+
+    let stream = null;
+    let captures = [];
+    let logoLoaded = null;
+    let logoWhiteLoaded = null;
+
+    // Buat versi logo teks putih untuk background gelap (lingkaran merah tetap)
+    function makeWhiteTextLogo(img) {
+      try {
+        const c = document.createElement('canvas');
+        c.width = img.width;
+        c.height = img.height;
+        const cx = c.getContext('2d');
+        cx.drawImage(img, 0, 0);
+        const imgData = cx.getImageData(0, 0, c.width, c.height);
+        const d = imgData.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = d[i], g = d[i+1], b = d[i+2], a = d[i+3];
+          // Piksel gelap/hitam diubah jadi putih; piksel merah tetap
+          if (a > 20 && r < 70 && g < 70 && b < 70) {
+            d[i] = 255;
+            d[i+1] = 255;
+            d[i+2] = 255;
+          }
+        }
+        cx.putImageData(imgData, 0, 0);
+        return c;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    (function loadLogo() {
+      const img = new Image();
+      img.onload = () => {
+        logoLoaded = img;
+        logoWhiteLoaded = makeWhiteTextLogo(img);
+        logoImg.src = LOGO_SRC;
+        logoImg.style.display = 'block';
+        logoFallback.style.display = 'none';
+      };
+      img.onerror = () => {
+        logoFallback.style.display = 'block';
+      };
+      img.src = LOGO_SRC;
+    })();
+
+    function renderDots() {
+      shotDots.innerHTML = '';
+      for (let i = 0; i < SHOTS; i++) {
+        const d = document.createElement('div');
+        d.className = 'dot';
+        shotDots.appendChild(d);
+      }
+    }
+    renderDots();
+
+    // Pilihan Layout
+    document.querySelectorAll('#layoutOptions .optBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (startBtn.disabled) return;
+        document.querySelectorAll('#layoutOptions .optBtn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedLayout = btn.dataset.layout;
+        SHOTS = (selectedLayout === 'grid') ? 4 : 3;
+        renderDots();
+      });
+    });
+
+    // Pilihan Tema Warna
+    document.querySelectorAll('#themeOptions .swatchBtn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (startBtn.disabled) return;
+        document.querySelectorAll('#themeOptions .swatchBtn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        selectedTheme = btn.dataset.theme;
+      });
+    });
+
+    async function initCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 960 } },
+          audio: false
+        });
+        video.srcObject = stream;
+        permHint.textContent = '';
+      } catch (err) {
+        permHint.textContent = 'Tidak bisa mengakses kamera. Izinkan akses kamera di browser, lalu muat ulang halaman.';
+        startBtn.disabled = true;
+      }
+    }
+    initCamera();
+
+    function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+    async function runCountdown() {
+      for (let n = COUNTDOWN_FROM; n >= 1; n--) {
+        countdownEl.textContent = n;
+        countdownEl.classList.add('show');
+        await sleep(650);
+        countdownEl.classList.remove('show');
+        await sleep(120);
+      }
+    }
+
+    function captureFrame() {
+      const vw = video.videoWidth || 1280;
+      const vh = video.videoHeight || 960;
+      const targetRatio = 4 / 3;
+
+      let sx = 0, sy = 0, sw = vw, sh = vh;
+      if (vw / vh > targetRatio) {
+        sw = vh * targetRatio;
+        sx = (vw - sw) / 2;
+      } else {
+        sh = vw / targetRatio;
+        sy = (vh - sh) / 2;
+      }
+
+      workCanvas.width = 800;
+      workCanvas.height = 600;
+      const ctx = workCanvas.getContext('2d');
+      ctx.save();
+      ctx.filter = 'brightness(1.12) contrast(1.04)';
+      ctx.translate(800, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, sx, sy, sw, sh, 0, 0, 800, 600);
+      ctx.restore();
+
+      flashOverlay.classList.remove('pop');
+      void flashOverlay.offsetWidth;
+      flashOverlay.classList.add('pop');
+      return workCanvas.toDataURL('image/jpeg', 0.94);
+    }
+
+    function updateDots() {
+      const dots = shotDots.children;
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].classList.toggle('filled', i < captures.length);
+      }
+    }
+
+    async function runSession() {
+      startBtn.disabled = true;
+      captures = [];
+      updateDots();
+      for (let i = 0; i < SHOTS; i++) {
+        statusEl.textContent = `Foto ${i + 1} dari ${SHOTS}`;
+        await runCountdown();
+        captures.push(captureFrame());
+        updateDots();
+        statusEl.textContent = 'Cek hasilnya...';
+        await sleep(450);
+      }
+      statusEl.textContent = 'Menyusun strip...';
+      try {
+        await buildStrip(true);
+        stripImg.src = stripCanvas.toDataURL('image/jpeg', 0.95);
+      } catch (err) {
+        await buildStrip(false);
+        stripImg.src = stripCanvas.toDataURL('image/jpeg', 0.95);
+      }
+      boothLayout.classList.add('hidden');
+      stripWrap.classList.add('active');
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.src = src;
+      });
+    }
+
+    async function buildStrip(useLogo = true) {
+      const images = await Promise.all(captures.map(loadImage));
+      const theme = THEMES[selectedTheme];
+      const pad = 28;
+      const gap = 18;
+      const footerH = 105;
+
+      let frameW, frameH, stripW, stripH;
+
+      if (selectedLayout === 'vertical') {
+        frameW = 640;
+        frameH = 480;
+        stripW = frameW + pad * 2;
+        stripH = pad + (frameH + gap) * 3 - gap + footerH;
+      } else if (selectedLayout === 'horizontal') {
+        frameW = 480;
+        frameH = 360;
+        stripW = pad * 2 + frameW * 3 + gap * 2;
+        stripH = pad + frameH + footerH;
+      } else {
+        frameW = 520;
+        frameH = 390;
+        stripW = pad * 2 + frameW * 2 + gap;
+        stripH = pad + frameH * 2 + gap + footerH;
+      }
+
+      stripCanvas.width = stripW;
+      stripCanvas.height = stripH;
+      const ctx = stripCanvas.getContext('2d');
+
+      // Latar frame
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, stripW, stripH);
+
+      // Garis tepi tipis untuk tema hitam-gold (tidak terlalu bold)
+      if (selectedTheme === 'blackgold') {
+        ctx.strokeStyle = theme.accent;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(12, 12, stripW - 24, stripH - 24);
+      }
+
+      images.forEach((img, i) => {
+        let x, y;
+        if (selectedLayout === 'vertical') {
+          x = pad;
+          y = pad + i * (frameH + gap);
+        } else if (selectedLayout === 'horizontal') {
+          x = pad + i * (frameW + gap);
+          y = pad;
+        } else {
+          const col = i % 2;
+          const row = Math.floor(i / 2);
+          x = pad + col * (frameW + gap);
+          y = pad + row * (frameH + gap);
+        }
+        ctx.drawImage(img, x, y, frameW, frameH);
+        ctx.strokeStyle = theme.border;
+        ctx.lineWidth = theme.borderWidth;
+        ctx.strokeRect(x, y, frameW, frameH);
+      });
+
+      // Footer: Logo + Tanggal
+      const footerY = stripH - footerH;
+      ctx.fillStyle = theme.text;
+      ctx.textAlign = 'center';
+
+      const activeLogo = (selectedTheme === 'cream') ? logoLoaded : (logoWhiteLoaded || logoLoaded);
+
+      if (activeLogo && useLogo) {
+        const maxH = 52, maxW = 280;
+        const ratio = Math.min(maxW / activeLogo.width, maxH / activeLogo.height);
+        const lw = activeLogo.width * ratio;
+        const lh = activeLogo.height * ratio;
+        ctx.drawImage(activeLogo, (stripW - lw) / 2, footerY + 14, lw, lh);
+      } else {
+        ctx.font = "italic 38px Georgia, 'Times New Roman', serif";
+        ctx.fillText('Amoragrads', stripW / 2, footerY + 52);
+      }
+
+      ctx.font = "13px 'Courier New', Courier, monospace";
+      ctx.fillStyle = theme.accent;
+      const dateStr = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+      ctx.fillText(dateStr.toUpperCase(), stripW / 2, footerY + 86);
+    }
+
+    startBtn.addEventListener('click', runSession);
+
+    retakeBtn.addEventListener('click', () => {
+      captures = [];
+      updateDots();
+      statusEl.textContent = 'Siapkan pose terbaikmu';
+      stripWrap.classList.remove('active');
+      boothLayout.classList.remove('hidden');
+      startBtn.disabled = false;
+    });
+
+    downloadBtn.addEventListener('click', async () => {
+      const blob = await new Promise(r => stripCanvas.toBlob(r, 'image/jpeg', 0.95));
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `amora-photobooth-${selectedLayout}.jpg`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    });
+  </script>
+</body>
+</html>

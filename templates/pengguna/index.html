@@ -2,10 +2,44 @@
 {% block title %}Dashboard{% endblock %}
 {% block content %}
 <style>
-.dash-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:22px; flex-wrap:wrap; }
-.dash-head .page__title{ margin-bottom:4px; }
-.dash-head .page__sub{ margin:0; }
-.section__title{ margin-top:32px; }
+.dash-head{
+  display:flex; align-items:center; justify-content:space-between; gap:16px;
+  margin-bottom:24px; flex-wrap:wrap;
+  padding-bottom:20px; border-bottom:1px solid var(--line);
+}
+.dash-head .page__title{ margin-bottom:4px; font-size:30px; letter-spacing:-0.01em; }
+.dash-head .page__sub{ margin:0; color:var(--ink-soft); font-size:14px; }
+
+.stats{ display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:16px; margin-bottom:32px; }
+.stat{
+  background:var(--white); border:1px solid var(--line); border-radius:14px;
+  padding:20px 22px; transition:transform .2s ease, box-shadow .2s ease;
+}
+.stat:hover{ transform:translateY(-2px); box-shadow:0 8px 24px rgba(33,27,24,.04); }
+.stat small{ display:block; color:var(--ink-soft); font-size:13px; font-weight:600; margin-bottom:8px; }
+.stat b{ font-family:var(--font-display); font-size:34px; font-weight:500; color:var(--ink); line-height:1; }
+
+.section__title{ margin-top:8px; margin-bottom:16px; font-size:22px; }
+.tabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px; }
+.tab{
+  padding:8px 16px; border-radius:999px; font-size:13px; font-weight:600;
+  background:var(--white); border:1px solid var(--line); color:var(--ink-soft);
+  cursor:pointer; transition:all .2s ease;
+}
+.tab:hover{ background:var(--cream-2); color:var(--ink); }
+.tab.active{ background:var(--red); border-color:var(--red); color:#fff; }
+
+.order{
+  background:var(--white); border:1px solid var(--line); border-radius:14px;
+  padding:20px 22px; margin-bottom:14px;
+  transition:border-color .2s ease, box-shadow .2s ease;
+}
+.order:hover{ border-color:#d8c8b8; box-shadow:0 6px 20px rgba(33,27,24,.04); }
+.empty{
+  background:var(--white); border:1px dashed var(--line); border-radius:14px;
+  padding:36px 20px; text-align:center; color:var(--ink-soft); font-size:14px;
+}
+
 .modal{ position:fixed; inset:0; background:rgba(33,27,24,.5); display:flex; align-items:center; justify-content:center; z-index:50; padding:16px; }
 .modal[hidden]{ display:none; }
 .modal-box{ background:var(--white); border-radius:var(--radius-m); padding:24px; width:100%; max-width:420px; }

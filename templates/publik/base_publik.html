@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <base href="/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>{% block title %}{{ judul_halaman }}{% endblock %} — {% firstof ws.nama_web "Amora Grads" %}</title>
+<title>{% block title %}{{ judul_halaman }}{% endblock %} ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â {% firstof ws.nama_web "Amora Grads" %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -195,7 +195,7 @@ p{ margin:0; }
 /* Tombol "lihat semua paket" di bawah baris preview */
 .pkg-more{ padding: 4px 20px 0; text-align: center; }
 
-/* Gallery — mosaic */
+/* Gallery ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â mosaic */
 .gallery{
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -579,7 +579,7 @@ p{ margin:0; }
 
   <header class="nav">
     <a href="/" class="nav__logo">
-      <img src="aset/logo.png" alt="Amora Grads" class="nav__logo-img">
+      <img src="aset/logo.webp" alt="Amora Grads" class="nav__logo-img">
     </a>
     <input type="checkbox" id="menu-toggle" class="menu-toggle-input">
     <label for="menu-toggle" class="nav__burger" aria-label="Buka menu">
@@ -589,7 +589,7 @@ p{ margin:0; }
       <a href="/">Home</a>
       <a href="katalog.html">Katalog</a>
       <a href="artikel/" class="{% block nav_artikel %}{% endblock %}">Artikel</a>
-      <a href="/#kontak">Hubungi kami</a>
+      <a href="/portofolio/">Portofolio</a>
       <a href="login.html" class="btn btn--primary nav__menu-cta js-account-link">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
         <span class="js-account-label">Login</span>
@@ -602,6 +602,67 @@ p{ margin:0; }
   {% include 'publik/_footer.html' %}
 
 </div>
-<script src="auth.js"></script>
+<script src="/static/auth.js"></script>
+
+<style>
+  .amora-fab {
+    position: fixed;
+    right: 22px;
+    bottom: 22px;
+    z-index: 9990;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 14px;
+    border-radius: 999px;
+    background: #6a0d10;
+    color: #f1e4d1;
+    border: 2px solid #f1e4d1;
+    box-shadow: 0 8px 24px rgba(106, 13, 16, 0.35);
+    text-decoration: none;
+    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .amora-fab svg {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    transition: transform 0.3s ease;
+  }
+  .amora-fab-text {
+    max-width: 0;
+    opacity: 0;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    transition: max-width 0.3s ease, opacity 0.25s ease;
+  }
+  .amora-fab:hover {
+    transform: scale(1.06);
+    padding: 14px 20px 14px 16px;
+    gap: 10px;
+    border-color: #c9a959;
+    box-shadow: 0 12px 28px rgba(106, 13, 16, 0.45);
+    color: #f1e4d1;
+  }
+  .amora-fab:hover svg {
+    transform: rotate(-8deg);
+  }
+  .amora-fab:hover .amora-fab-text {
+    max-width: 160px;
+    opacity: 1;
+  }
+</style>
+<a href="/photobooth/" class="amora-fab" aria-label="Coba Amora Photobooth">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+    <circle cx="12" cy="13" r="4"/>
+    <circle cx="18" cy="10" r="1" fill="#c9a959" stroke="none"/>
+  </svg>
+  <span class="amora-fab-text">Coba Photobooth</span>
+</a>
 </body>
 </html>
